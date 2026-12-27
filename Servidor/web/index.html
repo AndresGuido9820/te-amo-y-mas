@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#09090a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marco">
+<title>Marco · Mi álbum</title>
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="2.8" width="28.4" height="22.4" rx="4"/><path d="M2 20l8-8 6 6 4-4 10 9"/><circle fill="#c32e31" stroke="none" cx="22" cy="9" r="3"/></svg>Marco</div>
+ <nav><div class="net" id="net">Conectando…</div><button data-icon="settings" class="icon" id="settings" hidden aria-label="Ajustes del marco"></button></nav>
+</header>
+<main>
+ <div id="wait"><p id="connecting">Buscando tu marco…</p><button class="soft" id="retry" hidden>Reintentar</button></div>
+ <section id="pair" hidden>
+  <figure class="pairart"><img alt="" src="/assets/mar.jpg"><img id="coverart" alt="Palmas en la cordillera"><img alt="" src="/assets/jardin.jpg"></figure>
+  <form id="pairform">
+   
+   <h1>Vincula tu celular</h1>
+   <p>Abre <b>Vincular Marco</b> en tu Mac. Con el celular en el mismo Wi-Fi, escribe el código que aparece allí.</p>
+   <label for="code" class="formlabel">Código de un solo uso · 5 min</label>
+   <input class="field" id="code" type="text" inputmode="numeric" pattern="[0-9]{6}" required maxlength="6" autocomplete="one-time-code" placeholder="······">
+   <button class="primary full" id="pairbutton">Vincular</button>
+   <div role="alert" class="error" id="pairerror"></div>
+  </form>
+ </section>
+ <section id="studio" hidden>
+  <div>
+   <div class="row spread top"><h1>Vista previa</h1><div id="mode" class="badge"><span id="modeText">Simulación</span></div></div>
+   <figure id="panel">
+    <button class="frame" id="expand" aria-label="Ampliar foto"><img id="current" alt="Vista previa de la foto"></button>
+    <figcaption class="row spread"><div class="caption"><span id="title"></span><b class="count" id="index"></b></div><button id="ink" class="thin" aria-pressed="false">Ver tinta</button></figcaption>
+   </figure>
+   <div id="bar">
+    <button class="icon thin" id="shuffle" aria-pressed="false" data-icon="shuffle" aria-label="Orden aleatorio"></button>
+    <div class="row center"><button class="icon" id="prev" data-icon="prev" aria-label="Anterior"></button><button id="toggle" class="primary" aria-label="Reproducir"></button><button class="icon" id="next" data-icon="next" aria-label="Siguiente"></button></div>
+    <button class="icon thin" id="favorite" aria-label="Marcar favorita" aria-pressed="false" data-icon="heart"></button>
+   </div>
+   <progress id="progress" max="100" value="0" aria-label="Tiempo hasta la próxima foto" hidden></progress>
+   <p id="timing"></p>
+  </div>
+  <section id="album">
+   <div class="row spread"><div class="row albumtitle"><h2>Álbum</h2><span id="total"></span></div>
+   <button class="primary" id="add" data-icon="plus">Añadir</button></div>
+   <input type="file" multiple accept="image/*" id="files" hidden>
+   <div id="grid"></div>
+   <div class="row spread tools"><button id="order" data-icon="order">Organizar</button><button id="schedule" data-icon="clock">Programar</button><button id="favorites" data-icon="heart" aria-pressed="false">Favoritas</button></div>
+   <div id="empty" class="details" hidden><h3></h3><p class="sub"></p></div>
+   <div class="details hardware"><h3 class="row" data-icon="frame">Waveshare 7,5″ B V1</h3>
+    <p class="sub" id="output" aria-live="polite"></p>
+    <p class="sub" id="last" hidden></p>
+    <p class="sub" id="livehint" hidden>Seleccionar o avanzar envía la foto al panel. Si está ocupado, solo queda pendiente la última. El refresco tarda unos 14 segundos.</p>
+    <button class="primary full" id="refreshpanel" disabled>Actualizar pantalla</button>
+   </div>
+  </section>
+ </section>
+</main>
+<dialog id="viewer" aria-label="Foto ampliada">
+ <div class="row spread"><button class="icon" aria-label="Cerrar" data-icon="close" data-close></button><b id="vtitle"></b><button id="vink">Ver tinta</button></div>
+ <img id="large" alt="">
+ <div class="row center"><button class="icon" id="vprev" aria-label="Anterior" data-icon="prev"></button><span id="vindex"></span><button class="icon" id="vnext" aria-label="Siguiente" data-icon="next"></button></div>
+</dialog>
+<dialog id="editor" aria-labelledby="edtitle">
+ <div class="dhead"><h2 id="edtitle">Ajustar fotos</h2><button data-close class="icon" aria-label="Cancelar" data-icon="close"></button></div>
+ <div class="content">
+  <div id="queue" class="scroll" aria-label="Fotos seleccionadas"></div>
+  <div class="row spread"><b id="filename"></b><span class="count" id="qnum"></span></div>
+  <canvas class="preview" id="canvas" width="640" height="384" aria-label="Recorte de la foto"></canvas>
+  <p id="hint" class="sub">Arrastra la foto para ajustar su posición.</p>
+  <div class="option"><button id="cover" data-fit="cover">Llenar</button><button id="contain" data-fit="contain">Encajar</button><button id="rotate" data-icon="rotate">Girar</button></div>
+  <div class="option"><button id="color" data-tone="color">Color</button><button id="mono" data-tone="mono">B/N</button><button id="paper" data-tone="paper">Tricolor</button><button id="bold" data-tone="bold" aria-label="Alto contraste">Intenso</button></div>
+  <p class="sub">Intenso refuerza los rojos y oscurece las sombras. La foto original queda en tu celular.</p>
+  <div class="row spread"><button class="danger" data-icon="delete" id="omit">Quitar</button><button id="reset">Restablecer</button></div>
+  <div class="error" id="ederror" role="alert" hidden></div>
+ </div>
+ <div class="dfoot"><button class="thin" id="save">Agregar</button><button class="primary" id="send">Agregar y mostrar</button></div>
+</dialog>
+<dialog id="prefs" aria-labelledby="ptitle">
+ <form id="prefsform">
+  <div class="dhead"><h2 id="ptitle">Programar carrusel</h2><button class="icon" data-close type="button" aria-label="Cerrar" data-icon="close"></button></div>
+  <div class="content">
+   <label class="formlabel full" for="interval">Cambiar de foto cada</label>
+   <select id="interval"><option value="10">10 segundos · prueba</option><option value="30">30 segundos</option><option value="60">1 minuto</option><option value="180">3 minutos</option><option value="300">5 minutos</option><option value="900">15 minutos</option><option value="1800">30 minutos</option><option value="3600">1 hora</option><option value="10800">3 horas</option><option value="21600">6 horas</option><option value="86400">1 día</option><option value="604800">1 semana</option></select>
+   <label class="row spread">Orden aleatorio<input type="checkbox" class="switch" id="random"></label>
+   <hr>
+   <label class="row spread">Pausa nocturna<input type="checkbox" class="switch" id="quiet"></label>
+   <div class="row" id="night"><label class="slide">Desde<input class="field" id="from" type="time"></label><label class="slide">Hasta<input class="field" id="until" type="time"></label></div>
+   <p class="sub">Hora de Colombia. La Raspberry conserva la programación aunque cierres la app.</p>
+   <div class="details"><b id="device"></b><p class="sub">Waveshare 7,5″ B V1 · 640 × 384</p>
+    <p class="sub">El refresco físico tarda unos 14 segundos. El panel necesita al menos 3 minutos entre cambios. Los intervalos más cortos son para simulación.</p>
+    <p class="sub" id="storage"></p>
+   </div>
+   <details><summary class="formlabel">Añadir a inicio</summary>
+    <p class="sub">En <a href="https://support.apple.com/es-es/guide/iphone/iphea86e5236/27/ios/27" target="_blank" rel="noreferrer">iPhone</a>, abre esta página en Safari y toca Compartir → Añadir a pantalla de inicio.</p>
+    <p class="sub">En <a href="https://support.google.com/chrome/answer/15085120?co=GENIE.Platform%3DAndroid&amp;hl=es" target="_blank" rel="noreferrer">Android</a>, abre el menú de Chrome y elige Instalar y crear acceso directo → Crear acceso directo.</p>
+    <p class="sub">Las opciones dependen del navegador. Es una página local sin cifrado HTTPS. Úsala solo en tu Wi-Fi de confianza.</p>
+   </details>
+   <div class="error" id="preferror" role="alert" hidden></div>
+  </div>
+  <div class="dfoot"><button data-close type="button">Cancelar</button><button class="primary" id="saveprefs">Guardar</button></div>
+ </form>
+</dialog>
+<dialog id="sort" aria-labelledby="stitle">
+ <div class="dhead"><h2 id="stitle">Organizar fotos</h2><button data-close data-icon="close" aria-label="Cancelar" class="icon"></button></div>
+ <div class="content">
+  <p class="sub">Guarda el orden después de mover las fotos. Al confirmar un borrado, la foto se elimina de inmediato.</p>
+  <div id="rows"></div><p class="error" id="sorterror" hidden role="alert"></p>
+ </div>
+ <div class="dfoot"><button data-close>Cancelar</button><button class="primary" id="saveorder">Guardar orden</button></div>
+</dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+</body></html>
