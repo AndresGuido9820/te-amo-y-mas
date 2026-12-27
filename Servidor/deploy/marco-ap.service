@@ -1,0 +1,19 @@
+[Unit]
+Description=Wi-Fi privado del marco
+After=NetworkManager.service
+Wants=NetworkManager.service
+StartLimitIntervalSec=240
+StartLimitBurst=4
+[Service]
+Type=simple
+RuntimeDirectory=marco-ap
+UMask=0077
+LoadCredentialEncrypted=marco-ap
+ExecStart=/usr/local/sbin/marco-ap
+ExecStopPost=-/usr/sbin/iw dev marco0 del
+ExecStopPost=-/usr/sbin/nft delete table inet marco_ap
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=8
+[Install]
+WantedBy=multi-user.target
