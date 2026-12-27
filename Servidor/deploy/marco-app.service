@@ -1,0 +1,32 @@
+[Unit]
+Description=Marco - álbum privado de la Raspberry Pi
+After=network.target
+
+[Service]
+Type=simple
+User=marco
+Group=marco
+WorkingDirectory=/home/marco/marco-app
+ExecStart=/home/marco/marco-app/marco -addr 0.0.0.0:8080 -data /home/marco/marco-app/datos
+Restart=on-failure
+RestartSec=5
+Environment=TZ=America/Bogota
+Environment=GOMEMLIMIT=220MiB
+Environment=GOMAXPROCS=2
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/marco/marco-app/datos
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost 192.168.50.0/24
+MemoryMax=360M
+
+[Install]
+WantedBy=multi-user.target
