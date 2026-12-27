@@ -1,0 +1,61 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+# El chip solo puede compartir un canal. Esperar la asociación de casa, con límite.
+for ((i=0;i<24;i++)); do
+  if iw dev wlan0 link 2>/dev/null | grep -q 'Connected to'; then break; fi
+  sleep 1
+done
+canal=$(iw dev wlan0 info | awk '/channel /{print $2;exit}')
+if ! iw dev wlan0 link | grep -q 'Connected to'; then canal=6; fi
+case "$canal" in
+  1|2|3|4|5|6|7|8|9|10|11) modo=g ;;
+  36|40|44|48|149|153|157|161|165) modo=a ;;
+  *) echo 'Canal de casa no apto para la red privada'; exit 1 ;;
+esac
+# Aislar la red del marco. Sin ruta hacia otros clientes ni hacia la LAN.
+nft -f - <<'NFT'
+table inet marco_ap {
+ chain entrada {
+  type filter hook input priority -15; policy accept;
+  iifname "marco0" udp dport 67 accept
+  iifname "marco0" ip daddr 10.42.0.1 tcp dport 8443 accept
+  iifname "marco0" drop
+ }
+ chain reenvio {
+  type filter hook forward priority -15; policy accept;
+  iifname "marco0" drop
+  oifname "marco0" drop
+ }
+}
+NFT
+iw dev wlan0 interface add marco0 type __ap
+ip address add 10.42.0.1/24 dev marco0
+configurar(){
+ cat <<CONFIG
+interface=marco0
+driver=nl80211
+ssid=Marco-Local
+country_code=${MARCO_COUNTRY:?Set MARCO_COUNTRY in the service environment}
+hw_mode=$modo
+channel=$canal
+auth_algs=1
+wpa=2
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+wmm_enabled=1
+ieee80211n=1
+max_num_sta=4
+CONFIG
+ printf 'wpa_passphrase='
+ cat "$CREDENTIALS_DIRECTORY/marco-ap"
+ printf '\n'
+}
+configurar | hostapd /dev/stdin &
+ap=$!
+sleep 3
+kill -0 "$ap"
+dnsmasq --keep-in-foreground --conf-file=/dev/null --port=0 --interface=marco0 --bind-interfaces --except-interface=lo --dhcp-range=10.42.0.10,10.42.0.30,255.255.255.0,12h --dhcp-option=3 --dhcp-option=6 --leasefile-ro --no-hosts --no-resolv &
+dhcp=$!
+wait -n "$dhcp" "$ap" || true
+exit 1
